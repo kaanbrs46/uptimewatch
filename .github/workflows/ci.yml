@@ -12,3 +12,11 @@ jobs:
           python-version: '3.12'
       - run: pip install -r requirements-dev.txt
       - run: python -m pytest -q
+      - name: Build and smoke-test Docker image
+        run: |
+          docker build -t uptimewatch-test .
+          docker run -d --name uptimewatch-test -p 127.0.0.1:8000:8000 uptimewatch-test
+          curl --fail --silent --show-error --retry 15 --retry-connrefused --retry-delay 2 http://127.0.0.1:8000/
+      - name: Show container logs on failure
+        if: failure()
+        run: docker logs uptimewatch-test || true
