@@ -1,6 +1,6 @@
 # UptimeWatch
 
-UptimeWatch, herkese açık HTTP ve HTTPS adreslerini elle kontrol etmek için yerelde çalışan bir izleme panelidir. Bir servisin son yanıtını ve geçmiş kontrollerini tek yerde görmeyi sağlar.
+UptimeWatch, herkese açık HTTP ve HTTPS adreslerini periyodik olarak veya elle kontrol etmek için yerelde çalışan bir izleme panelidir. Bir servisin son yanıtını ve geçmiş kontrollerini tek yerde görmeyi sağlar.
 
 ## Neler yapabilirsin?
 
@@ -10,6 +10,6 @@ UptimeWatch, herkese açık HTTP ve HTTPS adreslerini elle kontrol etmek için y
 
 ## Nasıl çalışır?
 
-FastAPI kontrol isteklerini alır, HTTPX hedefe istek gönderir ve SQLite sonuçları saklar. Paneldeki yüzde, elle başlatılmış kontroller arasında başarılı olanların oranıdır. Kontrolleri tarayıcıdan sen başlatırsın.
+FastAPI kontrol isteklerini alır, HTTPX hedefe istek gönderir ve SQLite sonuçları saklar. Panel yanıt sürelerini grafikte gösterir ve servis durum değişikliklerini uygulama içinde bildirir.
 
 Kurulum ve test adımları için [README](README.md) dosyasına bak.

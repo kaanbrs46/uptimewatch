@@ -1,6 +1,6 @@
 # UptimeWatch
 
-UptimeWatch is a local dashboard for checking public HTTP and HTTPS endpoints on demand. It shows each service’s latest response and its check history in one place.
+UptimeWatch is a local dashboard for checking public HTTP and HTTPS endpoints periodically or on demand. It shows each service’s latest response and its check history in one place.
 
 ## What you can do
 
@@ -10,6 +10,6 @@ UptimeWatch is a local dashboard for checking public HTTP and HTTPS endpoints on
 
 ## How it works
 
-FastAPI receives check requests, HTTPX contacts the endpoint, and SQLite stores the results. The dashboard calculates the percentage from manually initiated checks. You start each check from the browser.
+FastAPI receives check requests, HTTPX contacts the endpoint, and SQLite stores the results. The dashboard charts response times and shows in-app alerts when a service goes down or recovers.
 
 See the [README](README.md) for setup and testing instructions.

@@ -1,56 +1,43 @@
 # UptimeWatch
 
-A local-first HTTP endpoint monitoring dashboard built with Python, FastAPI and SQLite. Add public URLs, run manual health checks, inspect response codes and latency, and view historical success rates.
+[![CI](https://github.com/kaanbrs46/uptimewatch/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kaanbrs46/uptimewatch/actions/workflows/ci.yml)
 
-## Features
+[English introduction](INTRO.en.md) · [Türkçe tanıtım](INTRO.tr.md)
 
-- Add and delete monitored services; duplicate URL validation
-- Manual HTTP checks with a five-second HTTP client timeout and no redirect following
-- Persistent check history and latest status
-- Successful-check percentage (not continuous time-based availability)
-- Responsive vanilla JavaScript dashboard and OpenAPI documentation
-- Dockerfile and GitHub Actions test workflow
+Monitor public HTTP endpoints with scheduled and manual checks, latency charts, and in-app alerts.
 
-## Quick start
+## Screenshot
 
-Python 3.11+ recommended.
-
-```sh
-python -m venv .venv
-# macOS/Linux:
-source .venv/bin/activate
-# Windows PowerShell: .venv\Scripts\Activate.ps1
-pip install -r requirements-dev.txt
-python -m uvicorn app.main:app --reload
-```
-
-Open http://127.0.0.1:8000 and add `https://example.com/`. Click **Check now**. Swagger UI: http://127.0.0.1:8000/docs.
-
-```sh
-python -m pytest -q
-```
-
-## Docker
-
-```sh
-docker build -t uptimewatch .
-docker run --rm -p 127.0.0.1:8000:8000 -v uptimewatch-data:/data uptimewatch
-```
+![UptimeWatch monitoring dashboard](docs/screenshot.png)
 
 ## Architecture
 
-Browser → FastAPI → SQLite. The check endpoint also uses HTTPX to probe the target service. A monitor owns many checks; deleting the monitor cascades to its checks. HTTP 2xx and 3xx count as successful checks; redirects are not followed.
+```mermaid
+flowchart LR
+    Browser[Monitoring dashboard] --> API[FastAPI]
+    Scheduler[Periodic scheduler] --> Probe[Public IP probe]
+    API --> Probe
+    Probe --> Endpoint[Public HTTP endpoint]
+    Probe --> DB[(SQLite history and alerts)]
+    API --> DB
+```
 
-## API
+## Run locally
 
-| Method | Path | Purpose |
-|---|---|---|
-| GET | `/api/monitors` | List monitors and latest results |
-| POST | `/api/monitors` | Add monitor |
-| POST | `/api/monitors/{id}/check` | Run and persist check |
-| GET | `/api/monitors/{id}/checks` | Last 100 checks |
-| DELETE | `/api/monitors/{id}` | Delete monitor and history |
+With Python 3.12, create and activate a virtual environment, then run `pip install -r requirements-dev.txt` and `python -m uvicorn app.main:app --port 8000`. Open http://127.0.0.1:8000 and add a public HTTP(S) endpoint. The default check interval is 300 seconds. Set `UPTIME_INTERVAL_SECONDS` to change it, with a minimum of 30 seconds.
 
-## Limitations and roadmap
+For Docker, run `docker build -t uptimewatch .` and `docker run --rm -p 127.0.0.1:8000:8000 -v uptimewatch-data:/data uptimewatch`.
 
-This is a single-user local demo, not a hosted monitoring service. No authentication, scheduler, alerts, or rate limiting yet. Public-address validation blocks obvious private targets, but DNS re-resolution is not pinned and the code is not a complete SSRF defense. Do not expose this app to untrusted users or networks. Future work: scheduled checks, alert notifications, stronger network isolation, authentication, and browser tests.
+## Design notes
+
+A single FastAPI worker runs the scheduler. SQLite stores monitors, responses, latency, and alert acknowledgments. Alerts appear in the app when a monitor goes down or recovers and require no outbound notification credentials.
+
+The probe validates every DNS answer, connects directly to a validated public IP, preserves the original TLS name, and disables redirects and proxies. The dashboard binds to loopback for trusted local use. The success percentage is based on recorded checks.
+
+## Tests
+
+Run `python -m pytest -q` for monitor CRUD, check history, scheduling, alert transitions, address filtering, and the validated connection path.
+
+## License
+
+[MIT](LICENSE)
