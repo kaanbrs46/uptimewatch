@@ -54,7 +54,3 @@ Browser → FastAPI → SQLite. The check endpoint also uses HTTPX to probe the 
 ## Limitations and roadmap
 
 This is a single-user local demo, not a hosted monitoring service. No authentication, scheduler, alerts, or rate limiting yet. Public-address validation blocks obvious private targets, but DNS re-resolution is not pinned and the code is not a complete SSRF defense. Do not expose this app to untrusted users or networks. Future work: scheduled checks, alert notifications, stronger network isolation, authentication, and browser tests.
-
-## Learning goals
-
-REST API design, asynchronous network I/O, relational data modeling, error handling, automated API tests, container packaging, and continuous integration.
